@@ -20,3 +20,10 @@
 /.vscode/
 .DS_Store
 Thumbs.db
+
+# Local credentials, backups and generated files
+*.db-wal
+*.db-shm
+*.sql.bz2
+*.sql.xz
+*.dump
