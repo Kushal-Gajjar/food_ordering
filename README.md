@@ -1,4 +1,5 @@
 # Online Food Ordering System
+I built this online food ordering system for my sixth-semester diploma project.
 
 A comprehensive PHP and MySQL-based web application for online food ordering, featuring a customer-facing frontend store, a robust Admin Control Panel, and a Delivery Boy dashboard. 
 
