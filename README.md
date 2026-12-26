@@ -1,119 +1,55 @@
 # Online Food Ordering System
+
 I built this online food ordering system for my sixth-semester diploma project.
 
-A comprehensive PHP and MySQL-based web application for online food ordering, featuring a customer-facing frontend store, a robust Admin Control Panel, and a Delivery Boy dashboard. 
+Customers browse dishes, choose portions, add items to a cart and place orders. Administrators manage the menu, prices, coupons and assignments. Delivery staff sign in separately to update their assigned orders.
 
----
+## Local demo
 
-## 🚀 Features
+Use Apache with **mod_rewrite**, PHP 8.3 with **mysqli**, **mysqlnd**, **mbstring** and **OpenSSL**, and MariaDB 10.11. This is an academic demo. Use fictional information and run it on a local machine.
 
-### 👤 Customer Frontend
-* **Interactive Homepage:** Modern slider banner sections with admin-configured slides.
-* **Smart Menu:** Filter dishes dynamically by Category, Veg/Non-Veg types, and real-time search.
-* **Shopping Cart & Checkout:** Easy add-to-cart operations with dynamically calculated prices, coupon code integration, and minimum order value verification.
-* **Multiple Payment Options:** Support for Cash on Delivery (COD), Paytm Integration, and an in-app Wallet.
-* **Wallet & Referral System:** Integrated wallet for user transactions and a referral program rewarding users with wallet balance.
-* **Interactive Ratings & Feedback:** Review and rate ordered dishes.
-* **Invoice Generation:** Automatic PDF invoice generation using the `mPDF` library.
-* **Authentication & Security:** Secure registration/login system with SMTP-based email/OTP verification.
+### 1. Prepare a fresh database
 
-### 🛡️ Admin Dashboard
-* **Dish & Menu Management:** Dynamic CRUD for dishes and categories. Support for multiple options/attributes (e.g., Full/Half portions) and pricing.
-* **Order Management:** Monitor all incoming orders, assign delivery boys, update order statuses (Pending, Cooking, On the Way, Delivered, Canceled), and track payment status.
-* **Coupon & Promotion Management:** Generate flat or percentage-based discount coupons with minimum cart value requirements and expiry dates.
-* **Delivery Boy Management:** Add and manage delivery partners, monitor their statuses, and assign deliveries.
-* **System Settings:** 
-  * Configure minimum cart values and custom warnings.
-  * Turn on maintenance mode / close the website with a custom notification message.
-  * Define wallet amounts awarded during signup and referrals.
+Place the project in the web server's `food_ordering` folder. Enable Apache overrides for the included `.htaccess` (FileInfo and Indexes). Keep the server on localhost.
 
-### 🚴 Delivery Boy Portal
-* **Assigned Deliveries:** Quick view of orders assigned by the admin.
-* **Status Updates:** Update delivery progress from *On the Way* to *Delivered*.
+Create an empty database named `online_food`. Import [database/online_food.sql](database/online_food.sql) through your database client or phpMyAdmin using a setup account. Give a separate local application account only SELECT, INSERT, UPDATE and DELETE on this database.
 
----
+The SQL creates 16 tables. Six contain starter data for menu items, portions, categories, banners, order statuses and store settings. The remaining tables start empty. **Do not import this file over an existing database.**
 
-## 🛠️ Tech Stack & Dependencies
+### 2. Configure the application
 
-* **Backend:** PHP (Procedural/OOP), MySQL
-* **Frontend:** HTML5, CSS3, JavaScript, jQuery, Bootstrap, Owl Carousel, FontAwesome, Animate.css
-* **Utilities/Libraries:**
-  * **mPDF:** PDF Invoice generation.
-  * **PHPMailer (SMTP):** Sending verification emails and invoices.
-  * **Paytm:** Payment gateway redirection and callback management.
+Set the variables in [.env.example](.env.example) in both your CLI and web server environments. The file is a reference. PHP reads environment variables with `getenv()` and does not load a file automatically. Keep real values outside the repository and the web root. Restart the web server after changing its environment.
 
----
+| Variable | Purpose |
+| --- | --- |
+| `FOOD_DB_USER`, `FOOD_DB_PASSWORD` | Required credentials for the application account |
+| `FOOD_DB_HOST`, `FOOD_DB_PORT`, `FOOD_DB_NAME` | Defaults are `127.0.0.1`, `3306` and `online_food` |
+| `FOOD_BASE_URL` | Defaults to `http://localhost/food_ordering/`. Set this to the actual installation URL |
+| `FOOD_SMTP_USER`, `FOOD_SMTP_PASSWORD`, `FOOD_SMTP_HOST` | Optional mail delivery using STARTTLS on port 587 |
+| `FOOD_PAYTM_KEY`, `FOOD_PAYTM_MID`, `FOOD_PAYTM_WEBSITE` | Optional sandbox wallet top-ups only |
 
-## 📁 Project Directory Structure
+### 3. Create local accounts
 
-```text
-food_ordering/
-├── admin/                    # Admin Dashboard Files
-│   ├── assets/               # CSS, JS, and Images for Admin UI
-│   ├── category.php          # Category CRUD management
-│   ├── dish.php              # Dish CRUD management
-│   ├── index.php             # Admin Dashboard landing page
-│   ├── order.php             # Order management & assignment
-│   └── setting.php           # Global site configuration panel
-├── assets/                   # Main frontend styles, scripts, and libraries
-│   ├── css/                  # Bootstrap, owl.carousel, animate, main styles
-│   └── js/                   # jQuery, bootstrap, main custom scripts
-├── database/                 # SQL Database dumps
-│   └── online_food.sql       # Pre-configured schema and initial data
-├── delivery_boy/             # Delivery Boy portal
-│   └── index.php             # Delivery boy dashboard
-├── media/                    # Upload directory for banners and dishes
-│   ├── banner/               # Promotional slider banners
-│   └── dish/                 # Dish images
-├── smtp/                     # PHPMailer configuration files
-├── constant.inc.php          # Domain paths and global constants
-├── database.inc.php          # MySQL Database connection setup
-├── function.inc.php          # Core utility and helper functions
-├── shop.php                  # Shop menu page (Veg/Non-Veg & search)
-├── cart.php                  # Shopping cart overview page
-├── checkout.php              # Order placement and checkout page
-└── wallet.php                # Customer wallet page
+Run these commands from the project directory in a private terminal.
+
+```sh
+php tools/create-account.php admin demo_admin
+php tools/create-account.php customer demo_buyer
 ```
 
----
+Each command displays a unique generated password once. Save it privately and avoid recording the terminal. The customer uses a reserved example email address and can sign in without sending email. Repeating either command leaves the existing account unchanged.
 
-## ⚙️ Installation & Local Setup
+### 4. Try an order
 
-Follow these steps to run the application on your local machine:
+1. Open [the shop](http://localhost/food_ordering/shop) and sign in with the generated customer account.
+2. Add dishes above the minimum order value and choose **Cash on delivery**. Use fictional checkout details.
+3. Open the [admin dashboard](http://localhost/food_ordering/admin/login.php) in another browser session. Create a delivery account with a fictional phone number and a unique password, then assign the order.
+4. Sign in to the [delivery portal](http://localhost/food_ordering/delivery_boy/login.php) to review the assignment.
 
-### 1. Prerequisites
-Ensure you have a local web server environment installed:
-* [XAMPP](https://www.apachefriends.org/index.html) or [WAMP](https://www.wampserver.com/en/) (PHP 7.4+ and MySQL).
-* Composer (optional, if you want to update vendor libraries).
+## Optional features and limitations
 
-### 2. Database Configuration
-1. Start your **Apache** and **MySQL** servers in XAMPP/WAMP.
-2. Open your browser and navigate to `http://localhost/phpmyadmin/`.
-3. Create a new database named `online_food`.
-4. Import the SQL file from: `./database/online_food.sql`.
-
-### 3. Setup Project Files
-1. Copy or clone this project folder into your server's root directory:
-   * **XAMPP:** `C:/xampp/htdocs/food_ordering/`
-   * **WAMP:** `C:/wamp64/www/food_ordering/`
-2. Set FOOD_DB_USER and FOOD_DB_PASSWORD outside the web root.
-3. Open `./constant.inc.php` and update the `FRONT_SITE_PATH` and image path constants to match your server's address structure:
-   ```php
-   define('FRONT_SITE_PATH', 'http://localhost/food_ordering/');
-   ```
-
-### 4. Running the App
-* Visit the customer frontend at: `http://localhost/food_ordering/`
-* Visit the Admin panel at: `http://localhost/food_ordering/admin/login.php`
-  * No shared accounts are distributed with this revision.
-* Visit the Delivery Boy portal at: `http://localhost/food_ordering/delivery_boy/login.php`
-  * No shared accounts are distributed with this revision.
-
----
-
-## 🔒 Security & Optimization Notes
-* Keep database credentials secure and update them when moving the project to production.
-* Replace test credentials in the SMTP configurations (`function.inc.php` or `smtp/` configs) with active server settings.
-* Enable Paytm production keys in `pgRedirect.php` when deploying live.
-"Add README" 
-"Add README" 
+- Public registration and password recovery need SMTP. Password reset links expire after 15 minutes and can be used once. A local demo order does not require mail delivery.
+- Wallet payments require a sufficient balance. The checkout does not collect card numbers. The Paytm wallet integration is for sandbox testing only.
+- The project also contains ratings, referral logic and an invoice generator. The core local tests do not cover every optional feature.
+- Existing installations need a separate migration. Staff password fields must support hashes, old staff accounts need new credentials, customer reset fields must be added, and order defaults must match the new schema. Keep existing data separate from the demo.
+- Do not commit exported databases, local configuration or personal data. If you discover a credential in old commits, replace it wherever it was used.

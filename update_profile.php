@@ -19,21 +19,20 @@ if($type=='profile'){
 }
 
 if($type=='password'){
-	$old_password=get_safe_value($_POST['old_password']);
-	$new_password=get_safe_value($_POST['new_password']);
-	
-	$check=mysqli_num_rows(mysqli_query($con,"select * from user where password='$old_password'"));
+	$old_password=$_POST['old_password'];
+	$new_password=$_POST['new_password'];
+
 	$res=mysqli_query($con,"select password from user where id='$uid'");
 	$row=mysqli_fetch_assoc($res);
 	$dbpassword=$row['password'];
 	if(password_verify($old_password,$dbpassword)){
-		$new_password=password_hash($new_password,PASSWORD_BCRYPT);	
-		mysqli_query($con,"update user set password='$new_password' where id='$uid'");
+		$new_password=password_hash($new_password,PASSWORD_BCRYPT);
+		mysqli_query($con,"update user set password='$new_password', reset_digest=NULL, reset_until=NULL where id='$uid'");
 	$arr=array('status'=>'success','msg'=>'Password has been updated');
 	}else{
-		$arr=array('status'=>'error','msg'=>'Please enter correct password');		
+		$arr=array('status'=>'error','msg'=>'Please enter correct password');
 	}
-	
+
 	echo json_encode($arr);
 }
 ?>

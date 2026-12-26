@@ -1,7 +1,7 @@
+DirectoryIndex index.php
 RewriteEngine On
-
-RewriteRule ^([^/\.]+)/([^/\.]+)?$ verify.php?p=$1&id=$2
-
+RewriteRule ^(?:database/|tools/|smtp/get_oauth_token\.php|test\.php|\.git(?:/|$)|\.env(?:\.|$)) - [F,NC,L]
+RewriteRule ^verify/([A-Za-z0-9]+)/?$ verify.php?id=$1 [L]
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteCond %{REQUEST_FILENAME}.php -f
 RewriteRule ^(.*)$ $1.php [NC,L]

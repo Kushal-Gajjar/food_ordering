@@ -4,13 +4,13 @@ include('../database.inc.php');
 include('../function.inc.php');
 $msg="";
 if(isset($_POST['submit'])){
-	$username=get_safe_value($_POST['username']);
-	$password=get_safe_value($_POST['password']);
-	
-	$sql="select * from admin where username='$username' and password='$password'";
-	$res=mysqli_query($con,$sql);
-	if(mysqli_num_rows($res)>0){
-		$row=mysqli_fetch_assoc($res);
+    $identity = trim((string)($_POST['username'] ?? ''));
+    $stmt = $con->prepare('SELECT id, name, password FROM admin WHERE username = ? LIMIT 1');
+    $stmt->bind_param('s', $identity);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    if ($row && password_verify($_POST['password'] ?? '', $row['password'])) {
+        session_regenerate_id(true);
 		$_SESSION['IS_LOGIN']='yes';
 		$_SESSION['ADMIN_USER']=$row['name'];
 		redirect('index.php');

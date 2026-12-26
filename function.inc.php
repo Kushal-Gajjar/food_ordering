@@ -35,36 +35,33 @@ function redirect($link){
 	die();
 }
 
-function send_email($email,$html,$subject){
-	$mail=new PHPMailer(true);
-	try {
-		$mail->isSMTP();
-		$mail->Host="smtp.gmail.com";
-		$mail->Port=587;
-		$mail->SMTPSecure="tls";
-		$mail->SMTPAuth=true;
-
-		$mail->Username=getenv('FOOD_SMTP_USER');
-		$mail->Password=getenv('FOOD_SMTP_PASSWORD');
-		$mail->setFrom($mail->Username);
-		$mail->addAddress($email);
-		$mail->IsHTML(true);
-		$mail->Subject=$subject;
-		$mail->Body=$html;
-		$mail->SMTPOptions=array('ssl'=>array(
-			'verify_peer'=>false,
-			'verify_peer_name'=>false,
-			'allow_self_signed'=>false
-		));
-		if($mail->send()){
-			//echo "done";
-		}else{
-			//echo "Error occur";
-		}
-	} catch (Exception $e) {
-		// Log or ignore the exception so checkout can complete
-	}
+function mail_configured(){
+    return getenv('FOOD_SMTP_USER') && getenv('FOOD_SMTP_PASSWORD');
 }
+
+function send_email($email,$html,$subject){
+    if (!mail_configured()) return false;
+    try {
+        $mail = new PHPMailer(true);
+        $mail->isSMTP();
+        $mail->Host = getenv('FOOD_SMTP_HOST') ?: 'smtp.gmail.com';
+        $mail->Port = 587;
+        $mail->SMTPSecure = 'tls';
+        $mail->SMTPAuth = true;
+        $mail->Username = getenv('FOOD_SMTP_USER');
+        $mail->Password = getenv('FOOD_SMTP_PASSWORD');
+        $mail->setFrom($mail->Username);
+        $mail->addAddress($email);
+        $mail->isHTML(true);
+        $mail->Subject = $subject;
+        $mail->Body = $html;
+        return $mail->send();
+    } catch (Throwable $e) {
+        error_log('Order system mail delivery failed.');
+        return false;
+    }
+}
+
 
 function rand_str(){
 	$str=str_shuffle("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz");

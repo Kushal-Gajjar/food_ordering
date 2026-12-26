@@ -25,7 +25,9 @@ if(isset($_SESSION['FOOD_USER_ID'])){
 $userArr=getUserDetailsByid();
 $is_error='';
 if(isset($_POST['place_order'])){
-	//prx($_POST);
+	if (empty($_SESSION['FOOD_USER_ID']) || !in_array($_POST['payment_type'] ?? '', ['cod','wallet'], true)) {
+        exit('Sign in and choose a supported payment method.');
+    }
 	if($cart_min_price!=''){
 		if($totalPrice>=$cart_min_price){
 			
@@ -50,7 +52,10 @@ if(isset($_POST['place_order'])){
 			$final_price=$totalPrice;
 		}
 		
-		$added_on=date('Y-m-d h:i:s');
+		if ($payment_type === 'wallet' && $getWalletAmt < $final_price) {
+            exit('Insufficient wallet balance.');
+        }
+        $added_on=date('Y-m-d h:i:s');
 		$sql="insert into order_master(user_id,name,email,mobile,address,zipcode,total_price,order_status,payment_status,added_on,coupon_code,final_price,payment_type) values('".$_SESSION['FOOD_USER_ID']."','$checkout_name','$checkout_email','$checkout_mobile','$checkout_address','$checkout_zip','$totalPrice','1','pending','$added_on','$coupon_code','$final_price','$payment_type')";
 		mysqli_query($con,$sql);
 		$insert_id=mysqli_insert_id($con);
@@ -75,11 +80,6 @@ if(isset($_POST['place_order'])){
 			include('smtp/PHPMailerAutoload.php');
 			send_email($email,$emailHTML,'Order Placed');
 			redirect(FRONT_SITE_PATH.'success');
-		}
-		
-		if($payment_type=='paytm'){
-			// Redirect to index.html
-			redirect(FRONT_SITE_PATH.'index.html');
 		}
 	}
 	
@@ -188,8 +188,8 @@ if(isset($_POST['place_order'])){
 													<div class="ship-wrapper">
 														
 														<div class="single-ship">
-															<input type="radio" name="payment_type" value="paytm"   checked="checked">
-															<label>PayTm</label>
+															<input type="radio" name="payment_type" value="cod"   checked="checked">
+															<label>Cash on delivery</label>
 														</div>
 														<?php
 														$is_dis='';

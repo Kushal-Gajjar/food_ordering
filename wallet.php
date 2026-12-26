@@ -5,7 +5,8 @@ if(!isset($_SESSION['FOOD_USER_ID'])){
 }
 
 $err_msg='';
-if(isset($_POST['add_money'])){
+$gatewayReady = getenv('FOOD_PAYTM_KEY') && getenv('FOOD_PAYTM_MID');
+if($gatewayReady && isset($_POST['add_money'])){
 	$amt=get_safe_value($_POST['amt']);
 	if($amt>0){
 		$_SESSION['IS_WALLET']='yes';
@@ -30,12 +31,14 @@ if(isset($_POST['add_money'])){
                 <div class="row">
                     <div class="col-lg-12 col-md-12 col-sm-12 col-12">
 						<div id="add_money_box">
-							<form method="post" id="frmAddMoney">
+							<?php if ($gatewayReady) { ?>
+                            <form method="post" id="frmAddMoney">
 								<input type="number" placeholder="Add Money" name="amt" class="w150" required/>
 								<input type="submit" class="btn w150" name="add_money"/>
 								<div id="error_msg"><?php echo $err_msg?></div>
 							</form>
-						</div>
+                            <?php } else { ?><p>Wallet top-ups are unavailable in this demo.</p><?php } ?>
+                        </div>
 							<?php
 							$getWallet=getWallet($_SESSION['FOOD_USER_ID']);
 							?>

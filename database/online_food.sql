@@ -1,12 +1,4 @@
--- phpMyAdmin SQL Dump
--- version 4.7.4
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Jul 23, 2020 at 07:28 AM
--- Server version: 10.1.28-MariaDB
--- PHP Version: 7.0.25
-
+-- Clean installation schema with menu data only. Never import over a live database.
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET AUTOCOMMIT = 0;
 START TRANSACTION;
@@ -32,7 +24,7 @@ CREATE TABLE `admin` (
   `id` int(11) NOT NULL,
   `name` varchar(50) NOT NULL,
   `username` varchar(50) NOT NULL,
-  `password` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `email` varchar(50) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
@@ -133,7 +125,7 @@ CREATE TABLE `delivery_boy` (
   `id` int(11) NOT NULL,
   `name` varchar(50) NOT NULL,
   `mobile` varchar(50) NOT NULL,
-  `password` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `status` int(11) NOT NULL,
   `added_on` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
@@ -241,15 +233,15 @@ CREATE TABLE `order_master` (
   `coupon_code` varchar(20) NOT NULL,
   `final_price` float NOT NULL,
   `zipcode` varchar(10) NOT NULL,
-  `delivery_boy_id` int(11) NOT NULL,
+  `delivery_boy_id` int(11) NOT NULL DEFAULT 0,
   `payment_status` varchar(20) NOT NULL,
   `payment_type` varchar(10) NOT NULL,
-  `payment_id` varchar(100) NOT NULL,
+  `payment_id` varchar(100) NOT NULL DEFAULT '',
   `order_status` int(11) NOT NULL,
-  `cancel_by` enum('user','admin') NOT NULL,
-  `cancel_at` datetime NOT NULL,
+  `cancel_by` enum('user','admin') DEFAULT NULL,
+  `cancel_at` datetime DEFAULT NULL,
   `added_on` datetime NOT NULL,
-  `delivered_on` datetime NOT NULL
+  `delivered_on` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 
@@ -311,7 +303,7 @@ CREATE TABLE `setting` (
 --
 
 INSERT INTO `setting` (`id`, `cart_min_price`, `cart_min_price_msg`, `website_close`, `wallet_amt`, `website_close_msg`, `referral_amt`) VALUES
-(1, 40, 'Cart min price will be 50 rs', 0, 0, 'Website Closed for today', 50);
+(1, 40, 'Minimum order amount is 40 rs', 0, 0, 'Website Closed for today', 50);
 
 -- --------------------------------------------------------
 
@@ -324,9 +316,11 @@ CREATE TABLE `user` (
   `name` varchar(50) NOT NULL,
   `email` varchar(50) NOT NULL,
   `mobile` varchar(15) NOT NULL,
-  `password` varchar(100) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `status` int(11) NOT NULL,
   `email_verify` int(11) NOT NULL,
+  reset_digest char(64) DEFAULT NULL,
+  reset_until datetime DEFAULT NULL,
   `rand_str` varchar(20) NOT NULL,
   `referral_code` varchar(20) NOT NULL,
   `from_referral_code` varchar(20) NOT NULL,

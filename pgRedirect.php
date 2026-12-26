@@ -26,14 +26,8 @@ $paramList["TXN_AMOUNT"] = $TXN_AMOUNT;
 $paramList["EMAIL"] = $_SESSION['FOOD_USER_EMAIL']; //Email ID of customer
 $paramList["VERIFIED_BY"] = "EMAIL"; //
 $paramList["WEBSITE"] = PAYTM_MERCHANT_WEBSITE;
-$paramList["CALLBACK_URL"] = "http://127.0.0.1/php/food_ordering/pgResponse.php";
-
-/*
-$paramList["CALLBACK_URL"] = "http://localhost/PaytmKit/pgResponse.php";
-$paramList["MSISDN"] = $MSISDN; //Mobile number of customer
-$paramList["IS_USER_VERIFIED"] = "YES"; //
-
-*/
+require_once __DIR__.'/constant.inc.php';
+$paramList["CALLBACK_URL"] = FRONT_SITE_PATH.'pgResponse.php';
 
 //Here checksum string will return by getChecksumFromArray() function.
 $checkSum = getChecksumFromArray($paramList,PAYTM_MERCHANT_KEY);

@@ -4,13 +4,13 @@ include('../database.inc.php');
 include('../function.inc.php');
 $msg="";
 if(isset($_POST['submit'])){
-	$mobile=get_safe_value($_POST['mobile']);
-	$password=get_safe_value($_POST['password']);
-	
-	$sql="select * from delivery_boy where mobile='$mobile' and password='$password'";
-	$res=mysqli_query($con,$sql);
-	if(mysqli_num_rows($res)>0){
-		$row=mysqli_fetch_assoc($res);
+    $identity = trim((string)($_POST['mobile'] ?? ''));
+    $stmt = $con->prepare('SELECT id, name, password FROM delivery_boy WHERE mobile = ? AND status = 1 LIMIT 1');
+    $stmt->bind_param('s', $identity);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    if ($row && password_verify($_POST['password'] ?? '', $row['password'])) {
+        session_regenerate_id(true);
 		$_SESSION['DELIVERY_BOY_USER_LOGIN']='yes';
 		$_SESSION['DELIVERY_BOY_USER']=$row['name'];
 		$_SESSION['DELIVERY_BOY_ID']=$row['id'];
